@@ -21,7 +21,10 @@ func color(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, _ a: CGFloat = 1) -> CGColo
     CGColor(colorSpace: CGColorSpaceCreateDeviceRGB(), components: [r, g, b, a])!
 }
 
-func makeContext() -> CGContext {
+// App Store Connect rejects an upload whose light (primary) icon has an alpha
+// channel at all, even a fully opaque one. So the light variant is drawn without
+// one; dark and tinted keep theirs for their transparent backgrounds.
+func makeContext(opaque: Bool) -> CGContext {
     CGContext(
         data: nil,
         width: Int(size),
@@ -29,7 +32,7 @@ func makeContext() -> CGContext {
         bitsPerComponent: 8,
         bytesPerRow: 0,
         space: CGColorSpaceCreateDeviceRGB(),
-        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        bitmapInfo: (opaque ? CGImageAlphaInfo.noneSkipLast : .premultipliedLast).rawValue
     )!
 }
 
@@ -55,7 +58,7 @@ func pagePath(_ rect: CGRect, fold: CGFloat, radius: CGFloat) -> CGPath {
 }
 
 func draw(_ appearance: Appearance) -> CGImage {
-    let ctx = makeContext()
+    let ctx = makeContext(opaque: appearance == .light)
     let full = CGRect(x: 0, y: 0, width: size, height: size)
 
     // Background

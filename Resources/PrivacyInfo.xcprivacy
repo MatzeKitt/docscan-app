@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!-- The app's privacy manifest, which App Store Connect checks on every upload. -->
+<dict>
+	<!-- No tracking and no tracking domains. -->
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<!-- Nothing is collected by the developer: scans, their text and the extracted metadata stay on
+	     the device, and a PDF goes only where the user shares it. -->
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<!-- The app's own code calls no "required reason" API: no UserDefaults, file timestamps, disk
+	     space, system boot time or active keyboards. Add an entry here when it starts to, for
+	     example UserDefaults/@AppStorage for a setting (CA92.1). -->
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array/>
+</dict>
+</plist>
