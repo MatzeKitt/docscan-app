@@ -9,10 +9,12 @@ options:
 settings:
   base:
     MARKETING_VERSION: "1.0.0"
+    # Xcode Cloud replaces the build number with its own on every archive, so this only matters
+    # for a local build. Raise MARKETING_VERSION for a new release.
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "6.0"
-    DEVELOPMENT_TEAM: ""
-    CODE_SIGN_STYLE: Automatic
+    # Signing is not set here but in `Config/Signing.xcconfig`, attached to the app target below. A
+    # value here or in the target's `settings` would outrank that file and its local override.
     ENABLE_USER_SCRIPT_SANDBOXING: YES
 
 targets:
@@ -23,8 +25,15 @@ targets:
     sources:
       - path: Sources
       - path: Resources
+    # Code signing, with an optional gitignored local override; see the file. XcodeGen leaves out
+    # its own presets for any setting this file defines — otherwise its target-level
+    # `CODE_SIGN_IDENTITY = "iPhone Developer"` would win over it.
+    configFiles:
+      Debug: Config/Signing.xcconfig
+      Release: Config/Signing.xcconfig
     settings:
       base:
+        # Must match the App ID and the App Store Connect record.
         PRODUCT_BUNDLE_IDENTIFIER: com.kittmedia.docscan
         PRODUCT_NAME: DocScan
         GENERATE_INFOPLIST_FILE: YES
@@ -43,3 +52,14 @@ targets:
         SWIFT_EMIT_LOC_STRINGS: YES
         TARGETED_DEVICE_FAMILY: "1,2"
         KNOWN_ASSET_TAGS: ""
+
+# A shared scheme, which Xcode Cloud needs to find something to build and archive.
+schemes:
+  DocScan:
+    build:
+      targets:
+        DocScan: all
+    run:
+      config: Debug
+    archive:
+      config: Release
