@@ -1,14 +1,46 @@
-#!/bin/sh
+#!/bin/zsh
 #
 # Xcode Cloud runs this right after cloning, before it builds anything.
 #
 # The Xcode project isn't committed, since `project.yml` is the source of truth. So this script
-# generates it and sets up iOS signing. Nothing it produces is committed, so nothing can drift from
-# the spec.
+# sets the version, generates the project and sets up iOS signing. Nothing it produces is
+# committed, so nothing can drift from the spec.
+#
+# A tag like v1.2.3 becomes the version (CFBundleShortVersionString). The build number
+# (CFBundleVersion) is Xcode Cloud's, as App Store Connect needs a new one for every upload. The
+# tag message becomes the notes for TestFlight testers.
 
-set -eu
+set -euo pipefail
 
-cd "${CI_PRIMARY_REPOSITORY_PATH:?Run by Xcode Cloud, which sets CI_PRIMARY_REPOSITORY_PATH}"
+if [[ "${CI:-}" != "TRUE" ]]; then
+	echo "This script runs on Xcode Cloud only, as it changes project.yml." >&2
+	exit 1
+fi
+
+cd "$CI_PRIMARY_REPOSITORY_PATH"
+
+if [[ -n "${CI_TAG:-}" ]]; then
+	version="${CI_TAG#v}"
+	pattern='^[0-9]+\.[0-9]+\.[0-9]+$'
+	if [[ ! "$version" =~ $pattern ]]; then
+		echo "error: Tag $CI_TAG isn't a version like v1.2.3." >&2
+		exit 1
+	fi
+	sed -i '' -E "s/^( +MARKETING_VERSION: ).*/\1\"$version\"/" project.yml
+
+	# Annotated tags carry the release notes; a clone may not have the tag object yet. The braces
+	# matter: zsh reads `$CI_TAG:r` as its `:r` modifier, which strips the ".0" of "v1.0.0".
+	git fetch --quiet --force origin "refs/tags/${CI_TAG}:refs/tags/${CI_TAG}" || true
+	notes="$(git for-each-ref "refs/tags/$CI_TAG" --format='%(contents)')"
+	if [[ -n "$notes" ]]; then
+		mkdir -p TestFlight
+		# TestFlight takes at most 4000 characters.
+		print -r -- "${notes[1,4000]}" > TestFlight/WhatToTest.en-US.txt
+	fi
+fi
+
+sed -i '' -E "s/^( +CURRENT_PROJECT_VERSION: ).*/\1\"$CI_BUILD_NUMBER\"/" project.yml
+grep -E "^ +(MARKETING_VERSION|CURRENT_PROJECT_VERSION):" project.yml
 
 # No `brew update` first: it takes minutes on a fresh runner and only matters if a newer XcodeGen
 # than the preinstalled formula is needed.
