@@ -304,6 +304,16 @@
         }
       }
     },
+    "Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen"
+          }
+        }
+      }
+    },
     "Share" : {
       "localizations" : {
         "de" : {
@@ -352,6 +362,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "unbekannt"
+          }
+        }
+      }
+    },
+    "Send crash reports" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Absturzberichte senden"
+          }
+        }
+      }
+    },
+    "Version" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        }
+      }
+    },
+    "When the app crashes, the developer gets a report with technical details, like the place in the code, the app's version and the device model." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stürzt die App ab, bekommt der Entwickler einen Bericht mit technischen Details, etwa der Stelle im Code, der App-Version und dem Gerätemodell."
           }
         }
       }

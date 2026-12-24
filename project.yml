@@ -18,6 +18,12 @@ settings:
     # value here or in the target's `settings` would outrank that file and its local override.
     ENABLE_USER_SCRIPT_SANDBOXING: YES
 
+packages:
+  # Reports crashes to Rustrak; see `Sources/CrashReporter.swift`.
+  Sentry:
+    url: https://github.com/getsentry/sentry-cocoa
+    from: 9.38.0
+
 targets:
   DocScan:
     type: application
@@ -26,6 +32,8 @@ targets:
     sources:
       - path: Sources
       - path: Resources
+    dependencies:
+      - package: Sentry
     # Code signing, with an optional gitignored local override; see the file. XcodeGen leaves out
     # its own presets for any setting this file defines — otherwise its target-level
     # `CODE_SIGN_IDENTITY = "iPhone Developer"` would win over it.
