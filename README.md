@@ -44,6 +44,23 @@ To run on a device or archive for TestFlight, copy
 sign Automatically with that team. Don't set signing in Xcode's Signing pane instead: it writes
 target-level settings, which outrank the file and are lost on `make generate`.
 
+## Crash reports
+
+When DocScan crashes, it sends a report to the developer the next time it starts, so the crash can be fixed. To turn that off, tap the gear and turn off "Send crash reports".
+
+The reports go to `rustrak.kittmedia.com`, the developer's own server. It runs [Rustrak](https://rustrak.dev), an open source error tracker, so no third party receives them. The app creates them with the [Sentry SDK](https://github.com/getsentry/sentry-cocoa).
+
+A report contains:
+
+- where in the code the app crashed, and what its other threads were doing at that moment
+- the error message, and the file paths of the app and the system libraries it uses
+- the version of the app and when it was started
+- the device model, the system version, the region setting and the memory
+
+It contains no name, no account and no ID of you or your device. As with every connection, the server sees the IP address the report comes from. Nothing is sent unless the app crashes: no usage statistics, no network requests and no screenshots.
+
+For development: [`CrashReporter.swift`](Sources/CrashReporter.swift) is the same in all of the developer's apps, and [`CrashReporterDSN.swift`](Sources/CrashReporterDSN.swift) names the Rustrak project the reports go to, one per app and platform. Debug builds report nothing, unless they get a DSN in the environment variable `CRASH_REPORTER_DSN`. Then `kill -SEGV <pid>` makes a report to try it with. Crashes aren't reported while a debugger is attached.
+
 ## Releasing
 
 Pushing a version tag builds the app in Xcode Cloud and uploads it to TestFlight:
@@ -56,8 +73,8 @@ git push origin v1.2.3
 Tags must look like `v1.2.3`. The generated Xcode project isn't committed, so
 [ci_scripts/ci_post_clone.sh](ci_scripts/ci_post_clone.sh) prepares each build right after Xcode
 Cloud clones the repo. It sets `MARKETING_VERSION` from the tag and `CURRENT_PROJECT_VERSION` from
-Xcode Cloud's build number, installs XcodeGen, generates the project and writes a
-`Config/Signing.local.xcconfig` with Automatic signing for iOS. Xcode Cloud manages the
+Xcode Cloud's build number, installs XcodeGen, generates the project, resolves its packages and
+writes a `Config/Signing.local.xcconfig` with Automatic signing for iOS. Xcode Cloud manages the
 certificates and profiles. The tag message becomes the "What to Test" notes in TestFlight, at most
 4000 characters. Afterwards, raise `MARKETING_VERSION` in [project.yml](project.yml) to the
 released version, so local builds match.
@@ -71,8 +88,8 @@ Xcode, choose Integrate → Create Workflow, and configure:
 - **Post-action:** TestFlight internal testing
 
 The app's privacy manifest is [PrivacyInfo.xcprivacy](Resources/PrivacyInfo.xcprivacy). It
-declares no required-reason API, since the app's own code uses none. Update it when that changes,
-for example when a setting moves into `UserDefaults` or `@AppStorage`.
+declares `UserDefaults` for the crash report setting; the crash reports themselves are declared in
+the Sentry SDK's own manifest. Update it when the code starts using another required-reason API.
 
 The primary (light) app icon must not have an alpha channel, or App Store Connect rejects the
 upload. [Tools/generate_icon.swift](Tools/generate_icon.swift) renders it without one.

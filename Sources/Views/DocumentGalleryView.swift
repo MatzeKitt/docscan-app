@@ -15,6 +15,7 @@ struct DocumentGalleryView: View {
 
     @State private var showDeleteConfirmation = false
     @State private var shareItems: ShareItems?
+    @State private var showSettings = false
 
     var body: some View {
         NavigationStack {
@@ -40,6 +41,7 @@ struct DocumentGalleryView: View {
                 }
                 .ignoresSafeArea()
             }
+            .sheet(isPresented: $showSettings) { SettingsView() }
             .sheet(item: $reviewPages) { item in
                 ScanReviewView(pages: item.images)
             }
@@ -201,6 +203,9 @@ struct DocumentGalleryView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button(String(localized: "Select")) { isSelecting = true }
                 }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(String(localized: "Settings"), systemImage: "gearshape") { showSettings = true }
             }
         }
     }

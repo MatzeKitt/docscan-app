@@ -8,14 +8,23 @@
 	<false/>
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
-	<!-- Nothing is collected by the developer: scans, their text and the extracted metadata stay on
-	     the device, and a PDF goes only where the user shares it. -->
+	<!-- Scans, their text and the extracted metadata stay on the device, and a PDF goes only where
+	     the user shares it. The crash reports are declared in the Sentry SDK's own manifest. -->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array/>
-	<!-- The app's own code calls no "required reason" API: no UserDefaults, file timestamps, disk
-	     space, system boot time or active keyboards. Add an entry here when it starts to, for
-	     example UserDefaults/@AppStorage for a setting (CA92.1). -->
 	<key>NSPrivacyAccessedAPITypes</key>
-	<array/>
+	<array>
+		<!-- The setting for the crash reports lives in UserDefaults and is read only by the app
+		     itself (CA92.1). Update this list when a new required-reason API appears, such as file
+		     timestamps, disk space or system boot time. -->
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
